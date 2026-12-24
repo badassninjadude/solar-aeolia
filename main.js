@@ -185,6 +185,7 @@ function render() {
 function markDirty() { dirty = true; if (last) $('stale').hidden = false; save(); }
 
 // ---- Remember controls across reloads (browser storage, this page only) ----
+// Key keeps its old name so settings saved before the rename still load.
 const STORE = 'aeolian.controls.v1';
 function save() {
   try { localStorage.setItem(STORE, JSON.stringify({ state, mix })); } catch {}
@@ -265,7 +266,7 @@ window.addEventListener('resize', drawTimeline);
 // ---- Export / import ----
 const used = new Set();
 function baseName() {
-  const b = `aeolian-${last.seed}`;
+  const b = `solar-aeolia-${last.seed}`;
   let n = b, i = 2;
   while (used.has(n)) n = `${b}-${i++}`;
   return n; // the browser also never overwrites: it renames duplicates itself
