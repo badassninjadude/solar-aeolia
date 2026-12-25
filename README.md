@@ -26,6 +26,8 @@ node serve.js
 
 Then open http://localhost:8080/app/ . (It has to run from a server. Browsers will not run the worker from a `file://` page.) Press **Render**, then **Play**. **Download WAV** and **Download JSON** save the song and its settings side by side.
 
+The first time you open the page, a short tutorial starts. **Quick start** is five steps (Render, Play, New song, a cultural preset, Download WAV), and **Tour the sections** is eight more, one for each section (Song, World, Style, Binaural, Melody, Feel, Mix, Shape). Each step highlights the control and says in a sentence or two what it is for and what you hear. Skip is always there, and the **Tutorial** button in the header brings it back and lets you start at either part. The tutorial only shows text: it never changes a setting or a song.
+
 **From the terminal**
 
 ```
@@ -53,6 +55,7 @@ This renders a song exactly as long as the video, copies the video as it is, add
 - **Feel:** wind gusts, pulse, swing, brightness, reverb, delay, energy.
 - **Binaural:** an optional tone with the left and right ears a few Hz apart. It needs headphones.
 - **Mix:** level and mute for each layer: harp, pad, arpeggio, lead, bass, percussion, binaural.
+- **Collapsible sections:** Style, Binaural, Melody, Feel, Mix and Shape start folded, with a heading to open each one. The page remembers what you leave open.
 - **Auto, locks and Randomize:** a control left on "auto" is picked by the seed. Randomize changes every control that is not locked.
 - **"?" help:** a small "?" beside every control says what it is, what you hear when you turn it, and which layers it changes.
 - **Styles:** aeolian-drift (the default), classic trance, deep ambient, chillout and synthwave. A style changes the instruments, the drum sounds and patterns, and the tempo range. It is not just levels.
@@ -157,5 +160,5 @@ Feedback is welcome through GitHub Issues. Please don't send code changes for no
 ## For developers
 
 - `engine/` turns `{seed, settings}` into stereo samples, in the browser and in Node alike, and never uses `Math.random()`. There are two engines. v1 is frozen so old songs stay byte-identical. v2 does blocks, formulas, styles and the world features.
-- `node test/check.js` runs the full suite (about 4 minutes): old songs must stay byte-identical, exact lengths, no clipping and determinism. `node test/check-world.js` is the fast check for scales, tunings, meters and presets.
+- Old songs must stay byte-identical, lengths exact to the sample, and the same seed and settings always give the same file. The browser and Node give the same audio: open `/app/?hash&job=<url-encoded saved JSON>` and the tab title shows the SHA-256 of the WAV, which equals `sha256sum` of the command-line render.
 - Version history is in [CHANGELOG.md](CHANGELOG.md).

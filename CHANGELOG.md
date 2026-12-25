@@ -2,9 +2,20 @@
 
 Versions are below 1.0 while the program is still taking shape. Every published commit gets a new
 version, a git tag `vX.Y.Z`, and an entry here. The version lives in `engine/version.js` and
-`package.json` (`node test/check.js` checks they match). It is shown on the web page, saved in the
+`package.json` (a local check makes sure they match). It is shown on the web page, saved in the
 `"version"` field of each new song's JSON, and put in new song file names
 (`solar-aeolia-v0.5.0-<seed>`). Songs made before 0.5.0 keep their names and have no `"version"` field.
+
+## 0.14.1: preset-only jobs, README
+- Fix: a job that names a preset but leaves its values out (for example `{"preset":"klezmer"}` on its own) gave a different song in the app than on the command line. The app reset the world controls to their defaults, which then overrode the preset's tuning, meter and the rest. It now fills in the preset's values, as the engine does. Saved songs hold every value, so they were never affected, and the engine is untouched.
+- README: added the tutorial and the collapsible sections. Removed the mention of the local test files from the README and `package.json` (they are not published; the local check still runs with `node test/check.js`).
+
+## 0.14.0: first-time tutorial, collapsible sections
+- Tutorial in two parts. Part 1, the quick start, has five steps, each highlighting one control (Render, Play, New song, a cultural preset, Download WAV); at its end you can press Done or "Tour the sections". Part 2 has eight steps, one for each section (Song, World, Style, Binaural, Melody, Feel, Mix, Shape including formulas and Build mode), each saying in a sentence or two what the section is for and what you hear. The Binaural step says it needs headphones.
+- A section the tour opens (including Style, which is normally hidden until a song uses it) is put back the way you had it when the step is left or the tour closes.
+- Progress ("Step n of N" and a bar), Back and Skip on every step. The Tutorial button in the header opens a chooser to start at either part. Part 1 opens on a first visit. Keyboard (Tab stays in the card, arrow keys, Escape) and phones (the card sits at the bottom, and the page gets room to scroll the section above it) work. It only shows text: it never changes a setting or a song. The "seen" flag is `aeolian.tutorial.v1`.
+- Sections: Style, Binaural, Melody, Feel, Mix and Shape are collapsed by default, with clear headings (a triangle and the name) to open them. Song and World stay open. What you leave open is remembered (`aeolian.ui.v1`). Hidden controls still count: collapsing changes nothing about a song.
+- No engine change: songs are byte-identical.
 
 ## 0.13.0: license, README, example preset
 - LICENSE: PolyForm Noncommercial 1.0.0 (official text, unchanged) with a Required Notice line.
@@ -19,7 +30,7 @@ version, a git tag `vX.Y.Z`, and an entry here. The version lives in `engine/ver
 - 9 new presets (17 in all), simplified "inspired by" styles: Flamenco, Klezmer, Andean, West African, Gamelan (slendro), Gamelan (pelog), Nordic, Korean, Delta blues. Each preset's note says where it simplifies. Delta blues uses open chords so the blue notes do not clash.
 - "My presets" in the app: save the current settings under your own name, use, edit (JSON), export and import. A name already taken gets -2, -3 and so on; edits under a new name make a new preset. Stored in the browser (`aeolian.presets.v1`).
 - CLI: `--preset my-preset.json` uses an exported file (command-line values win). Such songs save `"preset": "custom"` with every value, so they remake from the song JSON alone.
-- Old songs are unchanged (v1 goldens, v2 references and saved songs all match). `node test/check-world.js` covers the new features.
+- Old songs are unchanged (v1 goldens, v2 references and saved songs all match). A local check covers the new features.
 
 ## 0.11.0: more scales, tunings, meters and cultural presets
 - New World section in the app (below Song): Preset, Tuning, Meter, Drone, Chords, Voicing, Melody style and Ornaments, each with a "?" and a one-line description. The Scale list is now grouped (Modes, Minor family, Pentatonic and blues, Eastern European and exotic, Symmetric, Japanese, Chinese, Arabic, Persian, Indian), 52 scales in all, with a description under the control. The Shape section moved to the bottom of the page.
@@ -27,7 +38,7 @@ version, a git tag `vX.Y.Z`, and an entry here. The version lives in `engine/ver
 - Tunings: equal, just (5-limit), Pythagorean, quarter-comma meantone. Scales with half-flat notes use quarter tones.
 - Meters: 4/4, 2/4, 3/4, 6/8, 12/8, 5/4, 10/8, 7/8, 9/8, 11/8 and a 16-beat tabla cycle. In 7/8, 9/8 and 11/8 one beat is an eighth note, so BPM counts eighths and goes up to 320.
 - CLI: `--preset`, `--scale` (any of the scales), `--tuning`, `--meter`, `--drone`, `--chords`, `--voicing`, `--melody`, `--orn`; `--list` shows presets and scales.
-- Old songs, seeds, formulas and JSON are byte-identical (v1 goldens, six v2 reference songs, the saved songs). Auto scale still picks from the original five. Choosing a new scale or any world setting uses the v2 engine; the app switches it on for you. New fast check: `node test/check-world.js`.
+- Old songs, seeds, formulas and JSON are byte-identical (v1 goldens, six v2 reference songs, the saved songs). Auto scale still picks from the original five. Choosing a new scale or any world setting uses the v2 engine; the app switches it on for you. A new fast local check covers them.
 - Saved JSON of v2 songs now also holds `preset`, `tuning`, `meter`, `drone`, `chords`, `voicing`, `melody` and `orn`.
 
 ## 0.10.0: block descriptions, build mode

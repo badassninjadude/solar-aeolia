@@ -6,6 +6,8 @@ import { STYLE_IDS } from '../engine/styles.js';
 import { SCALES2, SCALE_GROUPS, ALL_SCALE_NAMES, TUNINGS, TUNING_NAMES, METERS, METER_NAMES, CHORD_MOVES, VOICINGS, MELODY_STYLES, MELODY_NAMES } from '../engine/scales2.js';
 import { PRESETS, PRESET_NAMES } from '../engine/presets.js';
 import { initUserPresets } from './userpresets.js';
+import { makeFold } from './fold.js';
+import { initTutorial } from './tutorial.js';
 import { initBlocks, BLOCK_COLORS } from './blocks.js';
 import { labelWithHelp, helpButton } from './help.js';
 
@@ -61,6 +63,8 @@ const els = {};     // id -> {input, val, autoBox, lockBox, row}
 let last = null;    // last render result
 let worker = null;
 let dirty = false;
+const folds = {};   // section name -> fold handle (open/close what is shown; never touches settings)
+const OPEN_BY_DEFAULT = ['Song', 'World']; // the rest are collapsed until opened; the choice is remembered (aeolian.ui.v1)
 
 function build() {
   const root = $('controls');
@@ -73,6 +77,7 @@ function build() {
       fs.append(row(c));
     }
     root.append(fs);
+    folds[g.name] = makeFold({ box: fs, head: fs.querySelector('legend'), bodyNodes: [...fs.children].filter((n) => n.tagName !== 'LEGEND'), id: g.name.toLowerCase(), defaultOpen: OPEN_BY_DEFAULT.includes(g.name) });
   }
   const fs = document.createElement('fieldset');
   fs.innerHTML = '<legend>Mix</legend>';
@@ -87,6 +92,7 @@ function build() {
     fs.append(r);
   }
   root.append(fs);
+  folds.Mix = makeFold({ box: fs, head: fs.querySelector('legend'), bodyNodes: [...fs.children].filter((n) => n.tagName !== 'LEGEND'), id: 'mix', defaultOpen: false });
 }
 
 function row(c) {
@@ -216,7 +222,16 @@ function apply(seed, settings, { explicit }) {
     if (c.auto && explicit) { state[c.id].auto = false; els[c.id].autoBox.checked = false; }
     show(c.id);
   }
-  for (const id of WORLD_IDS) if (settings[id] == null) { state[id].value = els[id].def.def; show(id); }
+  // A job that names a preset but leaves values out (for example just {preset:'klezmer'}) means "the preset's values", as the
+  // engine reads it. Fill those in the way choosing the preset does, so the app renders the same song as the command line.
+  const pr = PRESETS[settings.preset], pset = pr ? { ...pr.values, style: pr.style } : {};
+  for (const [k, v] of Object.entries(pset)) {
+    if (settings[k] != null || !state[k]) continue;
+    state[k].value = v;
+    if (els[k].def.auto) { state[k].auto = false; els[k].autoBox.checked = false; }
+    show(k);
+  }
+  for (const id of WORLD_IDS) if (settings[id] == null && !(id in pset)) { state[id].value = els[id].def.def; show(id); }
   blocksUI.apply(settings); syncV2(); syncBuild();
   for (const l of LAYERS) {
     const m = settings.mix && settings.mix[l];
@@ -462,6 +477,8 @@ function syncBuild() {
   e.input.disabled = on; if (e.numBox) e.numBox.disabled = on;
   e.input.title = on ? 'Set by the blocks in build mode' : '';
 }
+const shapeBox = $('shape');
+folds.Shape = makeFold({ box: shapeBox, head: shapeBox.querySelector('h2'), bodyNodes: [...shapeBox.children].filter((n) => n.tagName !== 'H2'), id: 'shape', defaultOpen: false, onOpen: () => blocksUI.redraw() });
 function syncV2() { const f = $('v2group'); if (f) f.hidden = !blocksUI.isV2(); }
 syncV2();
 for (const id of Object.keys(state)) els[id].lockBox.checked = state[id].lock;
@@ -471,3 +488,36 @@ tick();
 // ?job={"seed":..,"settings":{..}} loads and renders a saved song (used for self-checks).
 const jobParam = new URLSearchParams(location.search).get('job');
 if (jobParam) { const j = JSON.parse(jobParam); apply(j.seed, j.settings || {}, { explicit: true }); render(); }
+
+// Tutorial (text only: it never changes a setting or a song). Part 1 is a five-step quick start and opens on a first visit;
+// part 2 tours every section. A section the tour opens is put back the way it was.
+const qs = new URLSearchParams(location.search);
+const showSection = (name) => () => {
+  const f = folds[name], was = f.isOpen(); f.setOpen(true);
+  const v2 = name === 'Style' ? $('v2group') : null, wasHidden = v2 && v2.hidden; if (v2) v2.hidden = false;
+  return () => { f.setOpen(was); if (v2) v2.hidden = wasHidden; };
+};
+initTutorial({
+  button: $('tutorial'),
+  auto: !qs.has('hash') && !qs.has('job'),
+  parts: {
+    1: { name: 'Quick start', steps: [
+      { title: 'Render a song', target: () => $('render'), text: 'Press Render to make a song from the current settings. It takes a few seconds, and the same seed and settings always give the same song.' },
+      { title: 'Play it', target: () => $('play'), text: 'When the render is done, press Play to listen. Stop ends it, and Loop song repeats it.' },
+      { title: 'Try New song', target: () => $('newSong'), text: 'New song picks a new seed and renders again, so you get a different song with the same feel.' },
+      { title: 'Pick a cultural preset', target: () => els.preset.row, reveal: showSection('World'), text: 'A preset fills in a scale, rhythm and instruments inspired by a musical tradition. You can change any value afterwards. Press Render to hear it.' },
+      { title: 'Download the WAV', target: () => $('dlWav'), text: 'Download WAV saves the song as an audio file. It is greyed out until you have rendered one. Download JSON saves the settings beside it, so the song can be remade.',
+        extra: 'Optional extras: the small "?" buttons explain every control, and the Shape section at the bottom has formulas and Build mode for laying out your own song.' },
+    ] },
+    2: { name: 'Tour the sections', steps: [
+      { title: 'Song', target: () => folds.Song.box, reveal: showSection('Song'), text: 'The basics: seed, length, tempo, key and scale. Change the key or scale and the mood shifts from bright to dark, and a new seed gives a different song.' },
+      { title: 'World', target: () => folds.World.box, reveal: showSection('World'), text: 'Cultural presets, tunings, meters, drones and chord movements. You hear different scales, rhythms and instruments, inspired by traditions from Japan to the Delta blues. My presets keeps your own.' },
+      { title: 'Style', target: () => folds.Style.box, reveal: showSection('Style'), text: 'Style swaps the instruments and drum sounds, from the default aeolian drift to classic trance, chillout and synthwave. This section only appears when a song uses a preset, formula or blocks; the tour shows it for you.' },
+      { title: 'Binaural', target: () => folds.Binaural.box, reveal: showSection('Binaural'), text: 'Adds a quiet tone with a slightly different pitch in each ear, and shifts the harp, pad, arpeggio and lead the same way. It needs headphones, and it is off at 0.' },
+      { title: 'Melody', target: () => folds.Melody.box, reveal: showSection('Melody'), text: 'Density is how many notes you hear, range is how far the tune travels, and variation is how much it wanders from the main motif.' },
+      { title: 'Feel', target: () => folds.Feel.box, reveal: showSection('Feel'), text: 'Wind, pulse, swing, brightness, reverb and delay. More wind and reverb sound softer and airier; more pulse and swing sound tighter and more rhythmic.' },
+      { title: 'Mix', target: () => folds.Mix.box, reveal: showSection('Mix'), text: 'A level and a mute for each layer: harp, pad, arpeggio, lead, bass, percussion and binaural. Mute one to hear what it adds, or turn the beat down for a calmer song.' },
+      { title: 'Shape', target: () => folds.Shape.box, reveal: showSection('Shape'), text: 'Shape lays the song out in blocks such as intro, build, peak and outro. Pick a formula for a ready-made arc, or switch on Build mode to place blocks with exact lengths in bars. You hear where the song builds, drops and ends.' },
+    ] },
+  },
+});

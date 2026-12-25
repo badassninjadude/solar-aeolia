@@ -1,12 +1,11 @@
 {
   "name": "solar-aeolia",
-  "version": "0.13.0",
+  "version": "0.14.1",
   "description": "Generative ambient-trance music maker",
   "type": "module",
   "private": true,
   "scripts": {
     "render": "node cli.js",
-    "check": "node test/check.js",
     "app": "node serve.js"
   }
 }
