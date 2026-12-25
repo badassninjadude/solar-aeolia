@@ -2,39 +2,11 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Solar Aeolia</title>
-<link rel="stylesheet" href="style.css">
+<meta http-equiv="refresh" content="0; url=app/">
+<link rel="canonical" href="app/">
 </head>
 <body>
-<header>
-  <h1>Solar Aeolia</h1>
-  <div class="actions">
-    <button id="newSong" title="Pick a new seed and render">New song</button>
-    <button id="randomize" title="Randomize every control that is not locked, then render">Randomize</button>
-    <button id="render" class="primary">Render</button>
-  </div>
-</header>
-
-<section id="player">
-  <div class="transport">
-    <button id="play" disabled>Play</button>
-    <button id="stop" disabled>Stop</button>
-    <span id="time">0:00 / 0:00</span>
-    <span id="status">Nothing rendered yet.</span>
-  </div>
-  <div id="timeline"><canvas id="canvas" height="46"></canvas></div>
-  <div class="transport">
-    <button id="dlWav" disabled>Download WAV</button>
-    <button id="dlJson" disabled>Download JSON</button>
-    <label class="file">Load JSON <input type="file" id="loadJson" accept=".json,application/json"></label>
-    <span id="stale" hidden>Settings changed since the last render.</span>
-  </div>
-  <progress id="progress" max="1" value="0" hidden></progress>
-</section>
-
-<main id="controls"></main>
-<footer>Same seed and settings always give the same song. “auto” lets the seed choose; the lock keeps a control still when you randomize. Binaural needs headphones.</footer>
-<script type="module" src="main.js"></script>
+<p><a href="app/">Open Solar Aeolia</a></p>
 </body>
 </html>

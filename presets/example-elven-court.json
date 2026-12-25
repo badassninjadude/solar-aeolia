@@ -1,0 +1,17 @@
+{
+  "kind": "solar-aeolia-preset",
+  "name": "Elven court",
+  "desc": "A fantasy forest hall: floating Lydian tunes over a held drone, in a lilting 6/8.",
+  "style": "world-celtic",
+  "values": {
+    "scale": "nordic-lydian",
+    "tuning": "just",
+    "meter": "6/8",
+    "drone": "sustain",
+    "chords": "celtic",
+    "voicing": "open",
+    "melody": "stepwise",
+    "orn": 0.35,
+    "bpm": 84
+  }
+}

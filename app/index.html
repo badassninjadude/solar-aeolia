@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Solar Aeolia</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Solar Aeolia <span id="version" title="Program version"></span></h1>
+  <div class="actions">
+    <button id="newSong" title="Pick a new seed and render">New song</button>
+    <button id="randomize" title="Randomize every control that is not locked, then render">Randomize</button>
+    <button id="render" class="primary">Render</button>
+  </div>
+</header>
+
+<section id="player">
+  <div class="transport">
+    <button id="play" disabled>Play</button>
+    <button id="stop" disabled>Stop</button>
+    <label class="chk loopline"><input type="checkbox" id="loopSong"> Loop song</label>
+    <span id="loopHelp"></span>
+    <span id="loopNote" class="dim" hidden>This song is not a loop formula, so the end and start may not join smoothly.</span>
+    <span id="time">0:00 / 0:00</span>
+    <span id="status">Nothing rendered yet.</span>
+  </div>
+  <div id="timeline"><canvas id="canvas" height="46"></canvas></div>
+  <div class="transport">
+    <button id="dlWav" disabled>Download WAV</button>
+    <button id="dlJson" disabled>Download JSON</button>
+    <label class="file">Load JSON <input type="file" id="loadJson" accept=".json,application/json"></label>
+    <span id="stale" hidden>Settings changed since the last render.</span>
+  </div>
+  <progress id="progress" max="1" value="0" hidden></progress>
+</section>
+
+<main id="controls"></main>
+
+<section id="shape">
+  <h2>Shape</h2>
+  <div class="transport">
+    <label>Formula <select id="formulaPick"></select></label><span id="formulaHelp"></span>
+    <button id="fSave" title="Keep this block list in this browser">Save formula</button>
+    <button id="fDelete" title="Remove a saved formula from this browser">Remove saved</button>
+    <button id="fExport" title="Download as a JSON file for formulas/">Export JSON</button>
+    <label class="file">Import JSON <input type="file" id="fImport" accept=".json,application/json"></label>
+    <span id="shapeNote" class="dim"></span>
+  </div>
+  <div class="transport">
+    <label class="chk"><input type="checkbox" id="buildMode"> Build mode</label><span id="buildHelp"></span>
+    <span class="dim">Lay out your own blocks, each with an exact length in bars. Your formula timeline is kept while this is on.</span>
+  </div>
+  <div id="buildPanel" hidden>
+    <div class="sub">Block library: drag a block into the timeline, or click it (or press Enter) to add it after the selected block.</div>
+    <div id="lib"></div>
+    <div class="transport">
+      <button id="bmCopy" title="Replace the timeline with a copy of the Classic formula (can be undone)">Copy a formula in</button>
+      <button id="bmClear" title="Empty the timeline (can be undone)">Clear timeline</button>
+      <span id="bmTotal"></span>
+    </div>
+    <p id="bmWarn" class="note" hidden></p>
+  </div>
+  <div id="shape2" hidden>
+    <div id="blockStrip"></div>
+    <p id="droppedNote" class="note" hidden></p>
+    <div class="transport">
+      <button id="bLeft" title="Move block earlier">◀</button><button id="bRight" title="Move block later">▶</button>
+      <select id="bAddType"></select><span id="bAddHelp"></span><button id="bAdd">Add after</button>
+      <button id="bDup">Duplicate</button><button id="bRemove">Remove</button><button id="bUndo" disabled title="Put back the block you removed last">Undo remove</button>
+      <label class="chk"><input type="checkbox" id="bLoop"> loops (wraps with no gap)</label>
+    </div>
+    <div id="blockPanel">
+      <div class="transport">
+        <strong id="bTitle"></strong>
+        <label>Type <select id="bType"></select></label><span id="bTypeHelp"></span>
+        <label id="weightLbl">Length weight <input type="number" id="bWeight" min="1" max="100" step="1" class="numbox"></label>
+        <label id="barsLbl" hidden>Length (bars) <input type="number" id="bBars" min="1" max="300" step="1" class="numbox"> <span id="bSecs" class="dim"></span></label>
+        <button id="bReset" title="Drop every override so this block follows the song again">Reset block</button>
+      </div>
+      <div id="bControls"></div>
+    </div>
+  </div>
+</section>
+<footer>Same seed and settings always give the same song. “auto” lets the seed choose; the lock keeps a control still when you randomize. Binaural needs headphones. A block follows the song setting unless you tick its override.</footer>
+<script type="module" src="main.js"></script>
+</body>
+</html>

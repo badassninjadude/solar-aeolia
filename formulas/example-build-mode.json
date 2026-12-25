@@ -1,0 +1,11 @@
+{
+  "name": "example-build-mode",
+  "loop": false,
+  "blocks": [
+    { "type": "intro", "weight": 8, "bars": 8 },
+    { "type": "build", "weight": 8, "bars": 8 },
+    { "type": "peak", "weight": 16, "bars": 16 },
+    { "type": "drift", "weight": 8, "bars": 8 },
+    { "type": "outro", "weight": 8, "bars": 8 }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "name": "example-slow-build-two-drops",
+  "loop": false,
+  "blocks": [
+    { "type": "intro", "weight": 12 },
+    { "type": "build", "weight": 16 },
+    { "type": "peak", "weight": 18 },
+    { "type": "breakdown", "weight": 12, "mix": { "bass": { "mute": true } } },
+    { "type": "build", "weight": 12, "bpm": 112, "ramp": true },
+    { "type": "peak", "weight": 22, "transpose": 2 },
+    { "type": "outro", "weight": 12 }
+  ]
+}
